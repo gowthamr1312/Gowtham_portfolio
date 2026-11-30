@@ -1,119 +1,43 @@
-import { Briefcase, Calendar, MapPin } from 'lucide-react';
-
-const Experience = () => {
-  const experiences = [
-    {
-      title: 'DevOps Intern',
-      company: 'YAHWEH Software Solution',
-      period: 'Feb 2025 – May 2025',
-      location: 'Remote',
-      description: [
-        'Designed and implemented CI/CD pipelines using Jenkins and GitHub Actions',
-        'Managed AWS infrastructure including EC2, S3, RDS, and Lambda services',
-        'Containerized applications using Docker and orchestrated with Kubernetes',
-        'Implemented Infrastructure as Code (IaC) using Terraform and Ansible',
-        'Set up monitoring and alerting systems with Prometheus and Grafana',
-        'Applied secure DevOps practices including secret management and compliance'
-      ],
-      technologies: ['AWS', 'Docker', 'Kubernetes', 'Jenkins', 'Terraform', 'Ansible', 'Prometheus', 'Grafana']
-    },
-    {
-      title: 'CUDA Developer Intern',
-      company: 'DRDO (LRDE)',
-      period: 'July 2023 – Sept 2023',
-      location: 'Bengaluru, Karnataka',
-      description: [
-        'Optimized computational tasks using CUDA programming for parallel processing',
-        'Migrated complex MATLAB algorithms to C for better performance',
-        'Achieved significant performance gains through GPU acceleration',
-        'Collaborated with research teams on advanced computing projects',
-        'Documented optimization strategies and performance improvements'
-      ],
-      technologies: ['CUDA', 'C', 'MATLAB', 'GPU Programming', 'Performance Optimization']
-    }
-  ];
-
-  return (
-    <section id="experience" className="py-20 px-4 bg-secondary/30">
-      <div className="container mx-auto">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl lg:text-5xl font-bold mb-6">
-            Work{' '}
-            <span className="bg-gradient-to-r from-primary to-primary-glow bg-clip-text text-transparent">
-              Experience
-            </span>
-          </h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            My journey in DevOps and cloud engineering, building expertise through hands-on experience
-          </p>
+const Experience = () => (
+  <section id="experience" className="section-shell border-t border-white/10">
+    <div className="container mx-auto max-w-6xl">
+      <p className="section-kicker">Experience</p>
+      <div className="grid lg:grid-cols-[0.75fr_1.25fr] gap-12">
+        <div>
+          <h2 className="section-title">Where I<br />worked.</h2>
+          <p className="mt-6 text-slate-500">Sep 2025 – Sep 2026</p>
         </div>
 
-        <div className="max-w-4xl mx-auto">
-          <div className="relative">
-            {/* Timeline Line */}
-            <div className="absolute left-4 lg:left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-primary to-primary-glow"></div>
+        <article className="border-t border-white/15 pt-7">
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-8">
+            <div>
+              <h3 className="text-2xl md:text-3xl font-semibold text-white">Cloud Security Engineer</h3>
+              <p className="text-cyan-400 mt-2">Fidelity Investments</p>
+            </div>
+            <span className="text-sm text-slate-500">Bengaluru, India</span>
+          </div>
 
-            {experiences.map((exp, index) => (
-              <div
-                key={index}
-                className={`relative flex items-center mb-16 ${
-                  index % 2 === 0 ? 'lg:flex-row' : 'lg:flex-row-reverse'
-                }`}
-              >
-                {/* Timeline Dot */}
-                <div className="absolute left-2 lg:left-1/2 w-4 h-4 bg-gradient-to-r from-primary to-primary-glow rounded-full transform lg:-translate-x-1/2 shadow-medium"></div>
+          <ul className="space-y-5">
+            {[
+              'Migrated on-premises applications to Azure Landing Zones using OpenTofu modules, preserving data and reducing migration downtime by 40%.',
+              'Standardized multi-cloud infrastructure, reducing configuration drift and accelerating engineering onboarding by 30%.',
+              'Automated AWS and Azure cost reporting with Python and GitHub Actions, removing 15+ hours of manual effort weekly.',
+              'Reduced cloud expenditure by approximately 20% and idle expenditure by 18% through tagging, dashboards, and right-sizing.',
+              'Managed AWS RDS operations and strengthened CI/CD security with Jenkins, GitHub Actions, and SonarQube.'
+            ].map((item) => (
+              <li key={item} className="experience-item">{item}</li>
+            ))}
+          </ul>
 
-                {/* Content Card */}
-                <div className={`ml-12 lg:ml-0 lg:w-1/2 ${index % 2 === 0 ? 'lg:pr-12' : 'lg:pl-12'}`}>
-                  <div className="card-gradient p-8 rounded-2xl shadow-soft hover-lift">
-                    <div className="flex items-start space-x-4 mb-6">
-                      <div className="p-3 bg-gradient-to-br from-primary/10 to-primary-glow/10 rounded-lg">
-                        <Briefcase className="h-6 w-6 text-primary" />
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="text-xl font-bold">{exp.title}</h3>
-                        <p className="text-primary font-semibold">{exp.company}</p>
-                        <div className="flex flex-wrap items-center gap-4 mt-2 text-sm text-muted-foreground">
-                          <div className="flex items-center space-x-1">
-                            <Calendar className="h-4 w-4" />
-                            <span>{exp.period}</span>
-                          </div>
-                          <div className="flex items-center space-x-1">
-                            <MapPin className="h-4 w-4" />
-                            <span>{exp.location}</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <ul className="space-y-2 mb-6">
-                      {exp.description.map((item, idx) => (
-                        <li key={idx} className="flex items-start space-x-2 text-muted-foreground">
-                          <div className="w-1.5 h-1.5 bg-primary rounded-full mt-2 flex-shrink-0"></div>
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <div className="flex flex-wrap gap-2">
-                      {exp.technologies.map((tech, idx) => (
-                        <span
-                          key={idx}
-                          className="px-3 py-1 bg-gradient-to-r from-primary/10 to-primary-glow/10 text-primary text-sm rounded-full font-medium"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
+          <div className="flex flex-wrap gap-2 mt-8">
+            {['AWS', 'Azure', 'OpenTofu', 'Kubernetes', 'Python', 'Jenkins', 'GitHub Actions', 'SonarQube'].map((skill) => (
+              <span key={skill} className="tech-chip">{skill}</span>
             ))}
           </div>
-        </div>
+        </article>
       </div>
-    </section>
-  );
-};
+    </div>
+  </section>
+);
 
 export default Experience;

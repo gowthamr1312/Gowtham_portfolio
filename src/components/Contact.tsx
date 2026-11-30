@@ -1,254 +1,89 @@
-import { useState } from 'react';
-import { Mail, Phone, MapPin, Send, Github, Linkedin } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { useToast } from '@/hooks/use-toast';
-import emailjs from '@emailjs/browser';
+import type { FormEvent } from 'react';
+import { MapPin, Phone } from 'lucide-react';
+
+const emailAddress = 'gowthamgowda1804@gmail.com';
 
 const Contact = () => {
-  const { toast } = useToast();
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: ''
-  });
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    try {
-      await emailjs.send(
-        'service_6vz74ht',
-        'template_uuo4vjp',
-        {
-          from_name: formData.name,
-          from_email: formData.email,
-          subject: formData.subject,
-          message: formData.message,
-        },
-        'b5YQg2S3NOp3jFlq4'
-      );
-      toast({
-        title: "Message Sent!",
-        description: "Thank you for reaching out. I'll get back to you soon!",
-      });
-      setFormData({ name: '', email: '', subject: '', message: '' });
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "There was a problem sending your message. Please try again later.",
-        variant: "destructive",
-      });
-    }
+    const formData = new FormData(event.currentTarget);
+    const name = String(formData.get('name') ?? '').trim();
+    const email = String(formData.get('email') ?? '').trim();
+    const message = String(formData.get('message') ?? '').trim();
+    const subject = `Portfolio message from ${name}`;
+    const body = `Name: ${name}\nEmail: ${email}\n\n${message}`;
+
+    window.location.href = `mailto:${emailAddress}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
-  };
-
-  const contactInfo = [
-    {
-      icon: Mail,
-      label: 'Email',
-      value: 'gowthamgowda1804@gmail.com',
-      href: 'mailto:gowthamgowda1804@gmail.com'
-    },
-    {
-      icon: Phone,
-      label: 'Phone',
-      value: '+91 94487 22427',
-      href: 'tel:+919448722427'
-    },
-    {
-      icon: MapPin,
-      label: 'Location',
-      value: 'Bengaluru, Karnataka, India',
-      href: '#'
-    }
-  ];
-
-  const socialLinks = [
-    {
-      icon: Github,
-      label: 'GitHub',
-      href: 'https://github.com/gowthamr1312',
-      username: '@gowthamr1312'
-    },
-    {
-      icon: Linkedin,
-      label: 'LinkedIn',
-      href: 'https://www.linkedin.com/in/gowtham-r-79ab2a243',
-      username: '/in/gowtham-r-79ab2a243'
-    }
-  ];
 
   return (
-    <section id="contact" className="py-20 px-4 bg-secondary/30">
-      <div className="container mx-auto">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl lg:text-5xl font-bold mb-6">
-            Get In{' '}
-            <span className="bg-gradient-to-r from-primary to-primary-glow bg-clip-text text-transparent">
-              Touch
-            </span>
-          </h2>
-          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            Ready to discuss your next DevOps project? Let's connect and explore how 
-            we can transform your infrastructure together.
+    <section id="contact" className="section-shell contact-section border-t border-white/10">
+      <div className="contact-starfield" aria-hidden="true" />
+      <div className="container relative z-10 mx-auto max-w-3xl text-center">
+        <p className="section-kicker justify-center">Contact</p>
+        <h2 className="text-5xl font-bold tracking-tight text-white md:text-7xl">Let’s connect!</h2>
+        <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-slate-400">
+          You can contact me directly at{' '}
+          <a
+            href={`mailto:${emailAddress}`}
+            className="text-slate-200 underline decoration-cyan-400/60 underline-offset-4 transition-colors hover:text-cyan-300"
+          >
+            {emailAddress}
+          </a>
+          . Or send me a message here.
+        </p>
+
+        <form className="contact-form mt-8 text-left" onSubmit={handleSubmit}>
+          <label className="sr-only" htmlFor="contact-name">Name</label>
+          <input
+            id="contact-name"
+            name="name"
+            type="text"
+            autoComplete="name"
+            placeholder="Name"
+            required
+            className="contact-field"
+          />
+
+          <label className="sr-only" htmlFor="contact-email">Email</label>
+          <input
+            id="contact-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="Email"
+            required
+            className="contact-field"
+          />
+
+          <label className="sr-only" htmlFor="contact-message">Message</label>
+          <textarea
+            id="contact-message"
+            name="message"
+            placeholder="Message"
+            rows={5}
+            required
+            className="contact-field contact-message"
+          />
+
+          <button type="submit" className="contact-submit">
+            Send message
+          </button>
+          <p className="text-center text-xs text-slate-500">
+            Submitting opens your email app so you can review and send the message.
           </p>
-        </div>
+        </form>
 
-        <div className="grid lg:grid-cols-2 gap-16 max-w-6xl mx-auto">
-          {/* Contact Information */}
-          <div className="space-y-8">
-            <div>
-              <h3 className="text-2xl font-bold mb-6">Let's Talk</h3>
-              <p className="text-muted-foreground mb-8">
-                I'm always excited to discuss new opportunities, innovative projects, 
-                or just chat about the latest in DevOps and cloud technologies. 
-                Feel free to reach out!
-              </p>
-            </div>
-
-            {/* Contact Details */}
-            <div className="space-y-6">
-              {contactInfo.map((info, index) => (
-                <div key={index} className="flex items-center space-x-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-primary/10 to-primary-glow/10 rounded-lg flex items-center justify-center">
-                    <info.icon className="h-6 w-6 text-primary" />
-                  </div>
-                  <div>
-                    <p className="font-medium">{info.label}</p>
-                    {info.href !== '#' ? (
-                      <a
-                        href={info.href}
-                        className="text-muted-foreground hover:text-primary transition-smooth"
-                      >
-                        {info.value}
-                      </a>
-                    ) : (
-                      <p className="text-muted-foreground">{info.value}</p>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Social Links */}
-            <div>
-              <h4 className="font-semibold mb-4">Connect With Me</h4>
-              <div className="space-y-4">
-                {socialLinks.map((social, index) => (
-                  <a
-                    key={index}
-                    href={social.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center space-x-4 p-4 card-gradient rounded-xl hover-lift transition-smooth group"
-                  >
-                    <div className="w-10 h-10 bg-gradient-to-br from-primary/10 to-primary-glow/10 rounded-lg flex items-center justify-center group-hover:scale-110 transition-smooth">
-                      <social.icon className="h-5 w-5 text-primary" />
-                    </div>
-                    <div>
-                      <p className="font-medium">{social.label}</p>
-                      <p className="text-sm text-muted-foreground">{social.username}</p>
-                    </div>
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Contact Form */}
-          <div className="card-gradient p-8 rounded-2xl shadow-soft">
-            <h3 className="text-2xl font-bold mb-6">Send a Message</h3>
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid md:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="name" className="block text-sm font-medium mb-2">
-                    Your Name
-                  </label>
-                  <Input
-                    id="name"
-                    name="name"
-                    type="text"
-                    required
-                    value={formData.name}
-                    onChange={handleChange}
-                    placeholder="John Doe"
-                    className="border-border focus:border-primary transition-smooth"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="email" className="block text-sm font-medium mb-2">
-                    Email Address
-                  </label>
-                  <Input
-                    id="email"
-                    name="email"
-                    type="email"
-                    required
-                    value={formData.email}
-                    onChange={handleChange}
-                    placeholder="john@example.com"
-                    className="border-border focus:border-primary transition-smooth"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="subject" className="block text-sm font-medium mb-2">
-                  Subject
-                </label>
-                <Input
-                  id="subject"
-                  name="subject"
-                  type="text"
-                  required
-                  value={formData.subject}
-                  onChange={handleChange}
-                  placeholder="Project Discussion"
-                  className="border-border focus:border-primary transition-smooth"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="message" className="block text-sm font-medium mb-2">
-                  Message
-                </label>
-                <Textarea
-                  id="message"
-                  name="message"
-                  required
-                  value={formData.message}
-                  onChange={handleChange}
-                  placeholder="Tell me about your project..."
-                  rows={6}
-                  className="border-border focus:border-primary transition-smooth resize-none"
-                />
-              </div>
-
-              <Button
-                type="submit"
-                size="lg"
-                className="w-full hero-gradient hover:shadow-medium transition-smooth"
-              >
-                <Send className="h-5 w-5 mr-2" />
-                Send Message
-              </Button>
-            </form>
-
-            <div className="mt-6 p-4 bg-gradient-to-r from-primary/5 to-primary-glow/5 rounded-lg border border-primary/20">
-              <p className="text-sm text-muted-foreground text-center">
-                <strong>Response Time:</strong> I typically respond within 24 hours on weekdays.
-              </p>
-            </div>
-          </div>
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 text-sm text-slate-400">
+          <a href="tel:+919448722427" className="inline-flex items-center gap-2 transition-colors hover:text-cyan-300">
+            <Phone className="h-4 w-4 text-cyan-400" />
+            +91 94487 22427
+          </a>
+          <span className="inline-flex items-center gap-2">
+            <MapPin className="h-4 w-4 text-cyan-400" />
+            Bengaluru, Karnataka, India
+          </span>
         </div>
       </div>
     </section>

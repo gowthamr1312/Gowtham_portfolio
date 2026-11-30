@@ -1,10 +1,22 @@
 import { useState, useEffect } from 'react';
-import { Menu, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { createPortal } from 'react-dom';
+import { Download, ExternalLink, Menu, X } from 'lucide-react';
+
+const navItems = [
+  { name: 'About', href: '#about' },
+  { name: 'Experience', href: '#experience' },
+  { name: 'Skills', href: '#skills' },
+  { name: 'Certifications', href: '#certifications' },
+  { name: 'Projects', href: '#projects' },
+  { name: 'Contact', href: '#contact' }
+];
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isCvOpen, setIsCvOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('');
+  const resumeUrl = '/Gowtham_R Resume.pdf';
 
   useEffect(() => {
     const handleScroll = () => {
@@ -15,14 +27,41 @@ const Header = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navItems = [
-    { name: 'Home', href: '#home' },
-    { name: 'About', href: '#about' },
-    { name: 'Experience', href: '#experience' },
-    { name: 'Skills', href: '#skills' },
-    { name: 'Projects', href: '#projects' },
-    { name: 'Contact', href: '#contact' },
-  ];
+  useEffect(() => {
+    const sections = navItems
+      .map((item) => document.querySelector<HTMLElement>(item.href))
+      .filter((section): section is HTMLElement => section !== null);
+
+    const observer = new IntersectionObserver(() => {
+      const focusLine = window.innerHeight * 0.35;
+      const currentSection = sections.find((section) => {
+        const bounds = section.getBoundingClientRect();
+        return bounds.top <= focusLine && bounds.bottom > focusLine;
+      });
+
+      setActiveSection(currentSection ? `#${currentSection.id}` : '');
+    }, { rootMargin: '-30% 0px -60% 0px' });
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!isCvOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsCvOpen(false);
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isCvOpen]);
 
   const scrollToSection = (href: string) => {
     const element = document.querySelector(href);
@@ -34,17 +73,20 @@ const Header = () => {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-smooth ${
+      className={`fixed top-0 left-0 right-0 z-50 border-b transition-smooth ${
         isScrolled
-          ? 'bg-background/80 backdrop-blur-md shadow-soft'
-          : 'bg-transparent'
+          ? 'bg-[#090b10]/95 backdrop-blur-md border-white/10'
+          : 'bg-[#090b10]/70 backdrop-blur-sm border-transparent'
       }`}
     >
       <div className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
-          <div className="text-2xl font-bold bg-gradient-to-r from-primary to-primary-glow bg-clip-text text-transparent">
-            Gowtham R
-          </div>
+          <button
+            onClick={() => scrollToSection('#home')}
+            className="text-xl font-bold tracking-tight text-white"
+          >
+            Gowtham<span className="text-cyan-400">.R</span>
+          </button>
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
@@ -52,19 +94,23 @@ const Header = () => {
               <button
                 key={item.name}
                 onClick={() => scrollToSection(item.href)}
-                className="text-foreground hover:text-primary transition-smooth font-medium"
+                aria-current={activeSection === item.href ? 'location' : undefined}
+                className={`border-b pb-1 text-sm transition-smooth ${
+                  activeSection === item.href
+                    ? 'border-cyan-400 text-cyan-300'
+                    : 'border-transparent text-slate-300 hover:border-white/30 hover:text-cyan-300'
+                }`}
               >
                 {item.name}
               </button>
             ))}
-            <a
-              href="/Gowtham R DevOps Resume.pdf"
-              download
+            <button
+              type="button"
+              onClick={() => setIsCvOpen(true)}
               className="hero-gradient hover:shadow-medium transition-smooth px-4 py-2 rounded text-white font-medium"
-              style={{ display: 'inline-block' }}
             >
-              Download CV
-            </a>
+              View CV
+            </button>
           </nav>
 
           {/* Mobile Menu Button */}
@@ -87,24 +133,85 @@ const Header = () => {
               <button
                 key={item.name}
                 onClick={() => scrollToSection(item.href)}
-                className="block w-full text-left px-4 py-2 text-foreground hover:text-primary hover:bg-secondary transition-smooth"
+                aria-current={activeSection === item.href ? 'location' : undefined}
+                className={`block w-full border-l-2 px-4 py-2 text-left transition-smooth ${
+                  activeSection === item.href
+                    ? 'border-primary bg-secondary text-primary'
+                    : 'border-transparent text-foreground hover:bg-secondary hover:text-primary'
+                }`}
               >
                 {item.name}
               </button>
             ))}
             <div className="px-4 pt-2">
-              <a
-                href="/Gowtham R DevOps Resume.pdf"
-                download
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  setIsCvOpen(true);
+                }}
                 className="w-full block text-center hero-gradient px-4 py-2 rounded text-white font-medium"
-                style={{ textDecoration: 'none' }}
               >
-                Download CV
-              </a>
+                View CV
+              </button>
             </div>
           </nav>
         )}
       </div>
+
+      {isCvOpen && createPortal(
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-3 md:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Gowtham R CV"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setIsCvOpen(false);
+          }}
+        >
+          <div className="flex h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-white/10 bg-[#10131a] shadow-2xl">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+              <div>
+                <p className="font-semibold text-white">Gowtham R - CV</p>
+                <p className="text-xs text-slate-400">PDF document</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <a
+                  href={resumeUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-md border border-white/10 px-3 py-2 text-sm text-slate-200 hover:border-cyan-400/50 hover:text-cyan-300"
+                >
+                  <ExternalLink className="h-4 w-4" />
+                  Open
+                </a>
+                <a
+                  href={resumeUrl}
+                  download="Gowtham-R-CV.pdf"
+                  className="inline-flex items-center gap-2 rounded-md bg-cyan-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-300"
+                >
+                  <Download className="h-4 w-4" />
+                  Download
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setIsCvOpen(false)}
+                  className="ml-1 rounded-md p-2 text-slate-300 hover:bg-white/10 hover:text-white"
+                  aria-label="Close CV preview"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
+            <iframe
+              src={resumeUrl}
+              title="Gowtham R CV preview"
+              className="h-full w-full flex-1 border-0 bg-white"
+            />
+          </div>
+        </div>,
+        document.body
+      )}
     </header>
   );
 };
