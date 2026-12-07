@@ -1,20 +1,63 @@
-import type { FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
+import emailjs from '@emailjs/browser';
 import { MapPin, Phone } from 'lucide-react';
 
 const emailAddress = 'gowthamgowda1804@gmail.com';
+const emailJsServiceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+const emailJsTemplateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+const emailJsPublicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+const isEmailJsConfigured = Boolean(emailJsServiceId && emailJsTemplateId && emailJsPublicKey);
 
 const Contact = () => {
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const [isSending, setIsSending] = useState(false);
+  const [submissionStatus, setSubmissionStatus] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const formData = new FormData(event.currentTarget);
+    if (!isEmailJsConfigured) {
+      setSubmissionStatus({
+        type: 'error',
+        message: 'Direct sending is not configured yet. Please use the email link above.'
+      });
+      return;
+    }
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
     const name = String(formData.get('name') ?? '').trim();
     const email = String(formData.get('email') ?? '').trim();
     const message = String(formData.get('message') ?? '').trim();
-    const subject = `Portfolio message from ${name}`;
-    const body = `Name: ${name}\nEmail: ${email}\n\n${message}`;
 
-    window.location.href = `mailto:${emailAddress}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setIsSending(true);
+    setSubmissionStatus(null);
+
+    try {
+      await emailjs.send(emailJsServiceId, emailJsTemplateId, {
+        from_name: name,
+        from_email: email,
+        reply_to: email,
+        message
+      }, {
+        publicKey: emailJsPublicKey
+      });
+      form.reset();
+      setSubmissionStatus({
+        type: 'success',
+        message: 'Your message was sent successfully. Thank you for getting in touch!'
+      });
+    } catch (error) {
+      console.error('EmailJS contact form submission failed:', error);
+      setSubmissionStatus({
+        type: 'error',
+        message: 'Your message could not be sent. Please email me directly using the link above.'
+      });
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (
@@ -67,12 +110,25 @@ const Contact = () => {
             className="contact-field contact-message"
           />
 
-          <button type="submit" className="contact-submit">
-            Send message
+          {!isEmailJsConfigured && (
+            <p className="text-center text-sm text-amber-300" role="status">
+              Direct form sending is not configured yet. Please use the email link above.
+            </p>
+          )}
+          {submissionStatus && (
+            <p
+              className={`text-center text-sm ${
+                submissionStatus.type === 'success' ? 'text-emerald-300' : 'text-rose-300'
+              }`}
+              role={submissionStatus.type === 'error' ? 'alert' : 'status'}
+              aria-live="polite"
+            >
+              {submissionStatus.message}
+            </p>
+          )}
+          <button type="submit" className="contact-submit" disabled={isSending || !isEmailJsConfigured}>
+            {isSending ? 'Sending…' : 'Send message'}
           </button>
-          <p className="text-center text-xs text-slate-500">
-            Submitting opens your email app so you can review and send the message.
-          </p>
         </form>
 
         <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 text-sm text-slate-400">

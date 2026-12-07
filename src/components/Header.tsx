@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Download, ExternalLink, Menu, X } from 'lucide-react';
 
@@ -16,6 +16,9 @@ const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isCvOpen, setIsCvOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('');
+  const cvDialogRef = useRef<HTMLDivElement>(null);
+  const closeCvButtonRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const resumeUrl = '/Gowtham_R Resume.pdf';
 
   useEffect(() => {
@@ -49,8 +52,30 @@ const Header = () => {
   useEffect(() => {
     if (!isCvOpen) return;
 
+    const dialog = cvDialogRef.current;
+    closeCvButtonRef.current?.focus();
+
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsCvOpen(false);
+      if (event.key === 'Escape') {
+        setIsCvOpen(false);
+        return;
+      }
+
+      if (event.key !== 'Tab' || !dialog) return;
+
+      const focusableElements = Array.from(
+        dialog.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), iframe')
+      );
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+
+      if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault();
+        lastElement?.focus();
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement?.focus();
+      }
     };
 
     const previousOverflow = document.body.style.overflow;
@@ -60,8 +85,16 @@ const Header = () => {
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
+      previousFocusRef.current?.focus();
     };
   }, [isCvOpen]);
+
+  const openCvPreview = () => {
+    previousFocusRef.current = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    setIsCvOpen(true);
+  };
 
   const scrollToSection = (href: string) => {
     const element = document.querySelector(href);
@@ -106,7 +139,7 @@ const Header = () => {
             ))}
             <button
               type="button"
-              onClick={() => setIsCvOpen(true)}
+              onClick={openCvPreview}
               className="hero-gradient hover:shadow-medium transition-smooth px-4 py-2 rounded text-white font-medium"
             >
               View CV
@@ -148,7 +181,7 @@ const Header = () => {
                 type="button"
                 onClick={() => {
                   setIsMenuOpen(false);
-                  setIsCvOpen(true);
+                  openCvPreview();
                 }}
                 className="w-full block text-center hero-gradient px-4 py-2 rounded text-white font-medium"
               >
@@ -161,10 +194,12 @@ const Header = () => {
 
       {isCvOpen && createPortal(
         <div
+          ref={cvDialogRef}
           className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-3 md:p-6"
           role="dialog"
           aria-modal="true"
-          aria-label="Gowtham R CV"
+          aria-labelledby="cv-dialog-title"
+          tabIndex={-1}
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setIsCvOpen(false);
           }}
@@ -172,7 +207,7 @@ const Header = () => {
           <div className="flex h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-white/10 bg-[#10131a] shadow-2xl">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
               <div>
-                <p className="font-semibold text-white">Gowtham R - CV</p>
+                <p id="cv-dialog-title" className="font-semibold text-white">Gowtham R - CV</p>
                 <p className="text-xs text-slate-400">PDF document</p>
               </div>
               <div className="flex items-center gap-2">
@@ -194,6 +229,7 @@ const Header = () => {
                   Download
                 </a>
                 <button
+                  ref={closeCvButtonRef}
                   type="button"
                   onClick={() => setIsCvOpen(false)}
                   className="ml-1 rounded-md p-2 text-slate-300 hover:bg-white/10 hover:text-white"

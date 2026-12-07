@@ -64,6 +64,17 @@ This project is built with:
 
 Simply open [Lovable](https://lovable.dev/projects/72719d4c-9107-45c8-a7ce-4a2a1c122385) and click on Share -> Publish.
 
+## Contact form setup
+
+The contact form sends messages through EmailJS. Create an EmailJS service and template, set the template recipient to `gowthamgowda1804@gmail.com`, and include these template variables:
+
+- `{{from_name}}`
+- `{{from_email}}`
+- `{{reply_to}}`
+- `{{message}}`
+
+Copy `.env.example` to `.env.local` and fill in the EmailJS Service ID, Template ID, and Public Key from the EmailJS dashboard. Configure the same `VITE_EMAILJS_SERVICE_ID`, `VITE_EMAILJS_TEMPLATE_ID`, and `VITE_EMAILJS_PUBLIC_KEY` values in the production hosting environment before building/deploying. These Vite variables are included in browser code, so only use the EmailJS public key here; never put an email password or private key in them.
+
 ## Can I connect a custom domain to my Lovable project?
 
 Yes, you can!

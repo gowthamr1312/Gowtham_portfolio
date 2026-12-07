@@ -471,6 +471,13 @@ body {
   filter: brightness(1.12);
 }
 
+.contact-submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+  filter: none;
+}
+
 .info-label {
   color: #64748b;
   font-size: 0.75rem;
